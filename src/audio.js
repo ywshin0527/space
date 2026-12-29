@@ -24,7 +24,7 @@ export function createAudio() {
     laser() { tone('sawtooth', rand(1500, 1700), 240, .13, .11); tone('square', 3100, 500, .05, .035); hiss(5000, 900, .05, .05, 'highpass'); },
     cannon() { tone('square', rand(190, 220), 52, .07, .15); hiss(2600, 400, .06, .20); },
     missile() { hiss(500, 3200, .7, .32, 'bandpass', .8); tone('sawtooth', 120, 60, .5, .12); },
-    enemyShot(v) { tone('sawtooth', 720, 130, .16, .09 * v); },
+    enemyShot(v = .8) { tone('sawtooth', 720, 130, .16, .09 * v); },
     hit(shield) { shield ? tone('sine', 1500, 720, .07, .08) : (tone('triangle', 520, 210, .06, .12), hiss(3000, 700, .04, .07)); },
     explosion(v = 1) { hiss(1700, 55, 1.5, .85 * v); tone('sine', 120, 26, .9, .8 * v); hiss(6000, 700, .16, .35 * v, 'highpass'); },
     rock(v = 1) { hiss(800, 90, .7, .55 * v); tone('sine', 85, 32, .4, .35 * v); },

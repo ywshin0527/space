@@ -9,7 +9,7 @@ const right = V(), up = V(), fwd = V(), a = V(), b = V(), c = V(), m = new THREE
 // Camera-facing additive sprites in one draw call. With `stretch`, each sprite is aligned to its velocity.
 class Sprites {
   constructor(scene, kind, max, stretch = false) {
-    const mat = new THREE.MeshBasicNodeMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const mat = new THREE.MeshBasicNodeMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
     mat.colorNode = texture(spriteTexture(kind)).rgb; mat.opacityNode = float(1);
     this.mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2), mat, max);
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.mesh.setColorAt(0, col.set(0)); this.mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
@@ -56,7 +56,7 @@ export function createFX(scene, rockMat) {
 
   // Speed dust around the camera
   const DN = 260, dust = Array.from({ length: DN }, () => V(rand(-60, 60), rand(-60, 60), rand(-60, 60)));
-  const dmat = new THREE.MeshBasicNodeMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); dmat.colorNode = texture(spriteTexture('glow', 32)).rgb; dmat.opacityNode = float(1);
+  const dmat = new THREE.MeshBasicNodeMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }); dmat.colorNode = texture(spriteTexture('glow', 32)).rgb; dmat.opacityNode = float(1);
   const dm = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2), dmat, DN); dm.frustumCulled = false; dm.setColorAt(0, col.set(0)); scene.add(dm);
 
   const lights = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffffff, 0, 220, 1.8); scene.add(l); return l; }); let li = 0;
@@ -77,17 +77,19 @@ export function createFX(scene, rockMat) {
       for (let i = 0; i < 26; i++) { randDir(t); t2.copy(p).addScaledVector(t, R * rand(.1, .7)); const h = rand(.5, 1); fire.add(t2, t.multiplyScalar(R * rand(.6, 3.2)).add(vel), rand(.45, 1.5), R * rand(.25, .6), R * rand(.9, 1.9), 5.5 * h, 1.9 * h * h, .45 * h * h, { drag: 2, delay: i > 14 ? rand(.28) : 0, pow: 2.2 }); }
       fx.sparks(p, 46, R * 17, 9, 4, 1.2); fx.debris(p, vel, 12, R * .16);
     },
-    update(dt, cam, camVel) {
+    dustColor: [.8, .75, .7], dustGain: 1,
+    arc(p, q, r, g, b, w = .4) { t.copy(q).sub(p); const l = t.length(); bolts.add(t2.copy(p).addScaledVector(t, .5), t.normalize().multiplyScalar(.01), .14, w, w * .3, r, g, b, { len: l * .56 }); },
+    update(dt, cam, camVel, wind) {
       for (const s of all) s.update(dt, cam);
       for (const l of lights) l.intensity *= Math.exp(-9 * dt);
       for (let i = D.length - 1; i >= 0; i--) { const d = D[i]; d.life -= dt; if (d.life <= 0) { D.splice(i, 1); continue; } d.p.addScaledVector(d.v, dt); dq.setFromAxisAngle(d.ax, d.w * dt); d.q.premultiply(dq); }
       D.forEach((d, i) => deb.setMatrixAt(i, m.compose(d.p, d.q, ds.setScalar(d.s * Math.min(1, d.life))))); deb.count = D.length; deb.visible = D.length > 0; deb.instanceMatrix.needsUpdate = true;
       const sp = camVel.length(); a.copy(camVel).normalize(); if (sp < .5) a.set(0, 0, 1); const len = .05 + sp * .012, I = Math.min(1, .15 + sp / 200);
       for (let i = 0; i < DN; i++) {
-        const p = dust[i]; for (const x of ['x', 'y', 'z']) { let d = p[x] - cam.position[x]; if (d > 60 || d < -60) p[x] -= Math.floor((d + 60) / 120) * 120; }
+        const p = dust[i]; if (wind) p.addScaledVector(wind, dt); for (const x of ['x', 'y', 'z']) { let d = p[x] - cam.position[x]; if (d > 60 || d < -60) p[x] -= Math.floor((d + 60) / 120) * 120; }
         t.copy(cam.position).sub(p); const dist = t.length(); c.crossVectors(a, t).normalize(); b.crossVectors(c, a); t2.copy(a);
-        m.makeBasis(c.multiplyScalar(.022 + dist * .0006), t2.multiplyScalar(len), b); m.setPosition(p); dm.setMatrixAt(i, m);
-        const f = Math.max(0, 1 - dist / 60) * Math.min(1, dist / 9) * I; dm.setColorAt(i, col.setRGB(f * .8, f * .75, f * .7));
+        m.makeBasis(c.multiplyScalar((.022 + dist * .0006) * (wind ? 1.5 : 1)), t2.multiplyScalar(len), b); m.setPosition(p); dm.setMatrixAt(i, m);
+        const f = Math.max(0, 1 - dist / 60) * Math.min(1, dist / 9) * I; dm.setColorAt(i, col.setRGB(f * fx.dustColor[0] * fx.dustGain, f * fx.dustColor[1] * fx.dustGain, f * fx.dustColor[2] * fx.dustGain));
       }
       dm.instanceMatrix.needsUpdate = true; dm.instanceColor.needsUpdate = true;
     },

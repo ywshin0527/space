@@ -98,3 +98,21 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 
 @media (max-width:640px){.row{grid-template-columns:1fr auto;gap:8px 14px}.row button{grid-column:1/-1}#panel section{padding:18px}.istouch.station #talk,.istouch.playing #talk{width:92vw}.istouch.playing #talk{bottom:27%}#touch .fl{grid-template-columns:repeat(3,58px)}#touch .fl button:not(.big){width:58px}.istouch.station #talk{bottom:25%}.istouch #prompt{bottom:38%}}
 @media (max-height:560px){#hint{top:36%;font-size:16px}#banner{top:15%}#banner b{font-size:24px}}
+#fade.white{background:#fff3e2}
+#panel-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px}
+#panel-tabs button{font:600 16px Saira,"Malgun Gothic",sans-serif;background:none;border:0;border-bottom:2px solid transparent;color:#b8c4ce;padding:9px 14px;cursor:pointer}
+#panel-tabs button:hover{color:var(--ink)}#panel-tabs button[aria-selected=true]{color:var(--ink);border-color:var(--blue)}
+.row.hot b{color:var(--amber)}
+.acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.row .acts button{padding:8px 14px}
+.field{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--line);font-size:16px}
+.field input{font:600 16px Saira,"Malgun Gothic",sans-serif;background:rgba(220,232,242,.08);border:1px solid var(--line);border-radius:3px;color:var(--ink);padding:9px 12px;width:min(230px,48vw);user-select:text;-webkit-user-select:text}
+.field input:focus-visible{outline:2px solid var(--blue)}
+.swatches{display:flex;gap:12px;padding:16px 0;border-top:1px solid var(--line)}.swatches button{width:44px;height:44px;border-radius:50%;border:2px solid transparent;cursor:pointer}.swatches .on{border-color:#fff}
+#ending{background:linear-gradient(90deg,rgba(2,3,5,.88),rgba(2,3,5,.45) 60%,transparent);z-index:2}#ending p{white-space:pre-line;font-size:19px;line-height:1.7;margin-top:14px;max-width:640px;color:#d3dce3}
+.ground #speed,.ground .bc{display:none!important}
+.istouch.ground [data-touch=ShiftLeft]{display:none}#touch [data-touch].none{visibility:hidden}
+@media (max-width:640px){#settings{flex-wrap:wrap}}
+.ground #hud{background:linear-gradient(rgba(2,4,7,.55),transparent 17%,transparent 74%,rgba(2,4,7,.6));text-shadow:0 0 3px #000,0 1px 8px #000}
+.ground .bar,.ground .stat span,.ground #weapons small,.ground #weapons div:not(.on){color:#dbe3ea;opacity:1}.ground .bar i{background:rgba(0,0,0,.45)}.ground .tr .stat+.stat{display:none}
+#touch .big[data-touch=fire]{grid-column:3}#touch [data-touch=KeyR]{grid-column:2}
+@media (max-height:560px){.istouch #prompt{bottom:39%}.istouch #hint{max-width:44vw;top:33%;font-size:15px}}

@@ -40,16 +40,16 @@ export function createSuitMaterials(rock) {
   suit.colorNode = vec3(.30, .31, .34).mul(cloth.g.mul(.4).add(.75)); suit.roughnessNode = float(.86); suit.normalNode = bump(cloth.r.mul(.6).add(fine.r.mul(.4)), .010);
   const dark = new THREE.MeshStandardNodeMaterial({ metalness: .25 }); dark.colorNode = vec3(.03, .032, .036); dark.roughnessNode = fine.g.mul(.4).add(.35);
   const visor = new THREE.MeshPhysicalNodeMaterial({ color: 0x2a1604, metalness: .95, roughness: .07, clearcoat: 1, clearcoatRoughness: .04, side: THREE.DoubleSide });
-  return { suit, dark, visor, make(accent) {
+  return { suit, dark, visor, make(accent, base) {
     const plate = new THREE.MeshPhysicalNodeMaterial({ metalness: .05, clearcoat: .5, clearcoatRoughness: .25 });
-    plate.colorNode = vec3(.80, .81, .82).mul(fine.g.mul(.25).add(.85)); plate.roughnessNode = cloth.g.mul(.3).add(.28);
+    plate.colorNode = vec3(...(base || [.80, .81, .82])).mul(fine.g.mul(.25).add(.85)); plate.roughnessNode = cloth.g.mul(.3).add(.28);
     const health = uniform(1), glow = new THREE.MeshBasicNodeMaterial(); glow.colorNode = mix(vec3(6, .5, .2), vec3(accent[0] * 7 + .3, accent[1] * 7 + .3, accent[2] * 7 + .3), health);
     const paint = new THREE.MeshPhysicalNodeMaterial({ color: new THREE.Color(...accent), roughness: .4, clearcoat: .6, clearcoatRoughness: .25 }); return { plate, glow, health, accent: paint };
   } };
 }
 
-export function createAstronaut(mats, accent = [.08, .38, 1]) {
-  const G = parts(), own = mats.make(accent), M = { suit: mats.suit, dark: mats.dark, visor: mats.visor, plate: own.plate, accent: own.accent, glow: own.glow }, root = new THREE.Group();
+export function createAstronaut(mats, accent = [.08, .38, 1], base = null) {
+  const G = parts(), own = mats.make(accent, base), M = { suit: mats.suit, dark: mats.dark, visor: mats.visor, plate: own.plate, accent: own.accent, glow: own.glow }, root = new THREE.Group();
   const part = (name, parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); for (const [k, v] of Object.entries(G[name])) { const m = new THREE.Mesh(v, M[k]); m.castShadow = k !== 'glow'; m.receiveShadow = true; g.add(m); } parent.add(g); return g; };
   const body = new THREE.Group(); body.position.y = .94; root.add(body);
   const torso = part('torso', body, 0, 0, 0), head = part('head', torso, 0, .60, 0), L = {};
@@ -58,11 +58,12 @@ export function createAstronaut(mats, accent = [.08, .38, 1]) {
     L[k + 't'] = part('thigh', body, s * .10, -.02, 0); L[k + 's'] = part('shin', L[k + 't'], 0, -.42, 0);
   }
   let ph = 0, k = 0, air = 0, t = Math.random() * 9;
-  return { root, head, speed: 0, look: 0, update(dt, speed, inAir = false, jet = false) {
+  return { root, head, body, hand: L.rf, own, speed: 0, look: 0, aim: 0, pitch: 0, update(dt, speed, inAir = false, jet = false) {
     t += dt; k = damp(k, Math.min(1.35, speed / 5), 9, dt); air = damp(air, inAir ? 1 : 0, 9, dt); const prev = ph; ph += dt * (3.2 + speed * .95) * (speed > .2 ? 1 : 0);
     const s = Math.sin(ph), c = Math.cos(ph), w = k * (1 - air), idle = Math.sin(t * 1.5) * .02;
     L.lt.rotation.x = s * .62 * w + air * .35; L.rt.rotation.x = -s * .62 * w + air * .05; L.ls.rotation.x = -(.08 + Math.max(0, -c) * 1.0) * w - air * .75; L.rs.rotation.x = -(.08 + Math.max(0, c) * 1.0) * w - air * .5;
     L.la.rotation.x = -s * .55 * w + idle + air * .3; L.ra.rotation.x = s * .55 * w - idle + air * .3; L.la.rotation.z = -.13 - air * .45; L.ra.rotation.z = .13 + air * .45; L.lf.rotation.x = .22 + w * .55; L.rf.rotation.x = .22 + w * .55;
+    if (this.aim > .01) { const a = this.aim, up = Math.PI / 2 + this.pitch + .12 * w; L.ra.rotation.x = lerp(L.ra.rotation.x, up - .12, a); L.rf.rotation.x = lerp(L.rf.rotation.x, .06, a); L.ra.rotation.z = lerp(L.ra.rotation.z, -.10, a); L.la.rotation.x = lerp(L.la.rotation.x, up - .5, a); L.la.rotation.z = lerp(L.la.rotation.z, .55, a); L.lf.rotation.x = lerp(L.lf.rotation.x, .55, a); }
     body.position.y = .94 + Math.abs(c) * .035 * w - .015 * w + idle * .2; torso.rotation.x = -.05 - .12 * w - (jet ? .12 : 0); torso.rotation.y = s * .09 * w; head.rotation.y = damp(head.rotation.y, this.look, 6, dt); head.rotation.x = -torso.rotation.x * .7;
     return Math.floor(prev / Math.PI) !== Math.floor(ph / Math.PI) && w > .2; // footstep
   } };

@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { float, vec3, mix, smoothstep, time } from 'three/tsl';
+import { float, vec3, mix, smoothstep, time, uniform } from 'three/tsl';
 import { mergeVertices } from 'three/addons/BufferGeometryUtils.js';
 import { V, rng, fbm, noise3, rand, randDir, smooth, bump } from './util.js';
 import { rockTexture, triplanar } from './textures.js';
@@ -23,12 +23,12 @@ export function rockGeometry(seed, detail) {
 }
 
 export function createAsteroids(scene, count) {
-  const tex = rockTexture();
+  const tex = rockTexture(), tint = uniform(new THREE.Color(1, 1, 1));
   const material = ore => {
     const m = new THREE.MeshStandardNodeMaterial({ metalness: ore ? .25 : .04 });
     const a = triplanar(tex, .55), b = triplanar(tex, 2.3);
     const h = a.r.mul(.7).add(b.r.mul(.3)), tone = a.g.mul(.65).add(b.g.mul(.35));
-    const base = mix(vec3(.055, .046, .040), vec3(.27, .215, .17), tone).mul(smoothstep(.1, .62, h).mul(.75).add(.35));
+    const base = mix(vec3(.055, .046, .040), vec3(.27, .215, .17), tone).mul(smoothstep(.1, .62, h).mul(.75).add(.35)).mul(tint);
     m.normalNode = bump(h, 2.1);
     if (ore) {
       const vein = smoothstep(.66, 1.0, a.b.mul(.78).add(b.b.mul(.3)));
@@ -85,7 +85,7 @@ export function createAsteroids(scene, count) {
     },
     warm() { for (const v of meshes) for (const m of v) { m.count = 1; m.visible = true; } },
     shift(o) { for (const a of list) a.pos.sub(o); },
-    ORE,
+    ORE, tint, tex,
   };
   return api;
 }

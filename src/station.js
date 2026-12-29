@@ -83,7 +83,7 @@ export function createStation(renderer, sky, panel) {
   for (const k in G) { const m = new THREE.Mesh(merge(G[k]), mats[k]); m.castShadow = k === 'light' || k === 'dark' || k === 'floor'; m.receiveShadow = m.castShadow; scene.add(m); }
 
   const put = (m, x, y, z, ry = 0) => { m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; };
-  put(sign('ORION STATION', '심우주 관문 정거장', 8), 0, 9.6, 19.6, Math.PI); put(sign('HANGAR', '격납고', 6), 0, 8, -19.6); put(sign('ARMORY', '무기고', 4.4), -14.3, 6.75, 0, Math.PI / 2); put(sign('TRADE', '거래소', 4.4), 14.3, 6.75, 0, -Math.PI / 2); put(sign('MISSION CONTROL', '의뢰 게시판', 3.6), 0, 4.75, 0); put(sign('01', null, 14, '#ff9a3c'), -20, 10, -20.3);
+  let nameSign = sign('ORION STATION', '심우주 관문 정거장', 8); put(nameSign, 0, 9.6, 19.6, Math.PI); put(sign('HANGAR', '격납고', 6), 0, 8, -19.6); put(sign('ARMORY', '무기고', 4.4), -14.3, 6.75, 0, Math.PI / 2); put(sign('TRADE', '거래소', 4.4), 14.3, 6.75, 0, -Math.PI / 2); put(sign('MISSION CONTROL', '의뢰 게시판', 3.6), 0, 4.75, 0); put(sign('01', null, 14, '#ff9a3c'), -20, 10, -20.3);
 
   // Force field over the hangar mouth
   const fm = new THREE.MeshBasicNodeMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), e = uv().sub(.5).abs().mul(2), rim = e.x.max(e.y).pow(14);
@@ -165,6 +165,7 @@ export function createStation(renderer, sky, panel) {
     let d = .4; for (; d < S.dist; d += .2) { camAt.copy(tgt).addScaledVector(dir, d); if (camAt.y < .25 || inside(camAt, .18)) { d -= .2; break; } } d = Math.max(.4, d); dist = d < dist ? d : damp(dist, d, 5, dt);
     cam.position.copy(tgt).addScaledVector(dir, dist); cam.lookAt(tgt); if (Math.abs(cam.fov - 60) > .01) { cam.fov = 60; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); hero.root.visible = dist > .9;
   };
+  S.setName = n => { const o = nameSign, k = sign(`${n} STATION`, '심우주 관문 정거장', 8); k.position.copy(o.position); k.quaternion.copy(o.quaternion); o.parent.add(k); o.parent.remove(o); nameSign = k; };
   S.bake = () => { // interior reflections from the room itself
     const v = hero.root.visible; hero.root.visible = false; const p = new THREE.PMREMGenerator(renderer), o = { size: 256 }; scene.environment = p.fromScene(scene, .02, .1, 45000, { ...o, position: V(0, 5, -8) }).texture; scene.environmentIntensity = .7; hero.root.visible = v;
   };
