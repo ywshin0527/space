@@ -37,6 +37,10 @@ export function createAudio() {
     alarm() { tone('square', 880, 880, .1, .05); tone('square', 660, 660, .1, .05, .13); },
     wave() { for (const [f, d] of [[110, 0], [138.6, .12], [164.8, .24]]) tone('sawtooth', f, f, 1.1, .1, d); },
     clear() { [440, 554, 659, 880].forEach((f, i) => tone('triangle', f, f, .5, .1, i * .09)); },
+    ui() { tone('sine', 980, 1240, .07, .07); },
+    step() { hiss(rand(240, 330), 90, .09, .20); },
+    jet() { hiss(1500, 800, .13, .10, 'bandpass', .7); },
+    buy() { [523, 784, 1046].forEach((f, i) => tone('triangle', f, f, .22, .12, i * .06)); },
     lock() { tone('sine', 1760, 1760, .05, .06); },
     update(th, boost, combat) {
       if (!ac || ac.state !== 'running') return; const t = ac.currentTime;

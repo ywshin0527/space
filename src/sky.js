@@ -73,7 +73,7 @@ export function createSky(renderer, scene) {
   Object.assign(light.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 500 });
   scene.add(light, light.target);
 
-  return { group: far, light, update(cam, focus) {
+  return { group: far, light, background: cube.texture, update(cam, focus) {
     far.position.copy(cam.position);
     light.target.position.copy(focus); light.position.copy(focus).addScaledVector(SUN, 250);
   } };

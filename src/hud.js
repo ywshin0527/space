@@ -10,7 +10,14 @@ export function createHUD(G) {
   const wd = [...$('weapons').children], cdM = $('a-mirror'), cdB = $('a-blink');
   const cool = (el, left, max) => { el.classList.toggle('off', left > 0); el.lastElementChild.style.transform = `scaleX(${1 - clamp(left / max, 0, 1)})`; };
   const project = (p, cam) => { t.copy(p).applyMatrix4(cam.matrixWorldInverse); const behind = t.z > 0; t.applyMatrix4(cam.projectionMatrix); return { x: (t.x * .5 + .5) * W, y: (-t.y * .5 + .5) * H, behind }; };
+  const way = (from, cam, p, label, faint) => {
+    if (!p) return; const s = project(p, cam), d = p.distanceTo(from), pad = 58, col = faint ? 'rgba(190,210,226,.55)' : '#7cc6ff'; let X = s.x, Y = s.y; const off = s.behind || X < pad || X > W - pad || Y < pad + 46 || Y > H - pad; if (faint && off) return;
+    if (off) { f.copy(p).applyMatrix4(cam.matrixWorldInverse); const a = Math.atan2(-f.y, f.x), k = Math.min((W / 2 - pad) / Math.abs(Math.cos(a) || 1e-6), (H / 2 - pad - 40) / Math.abs(Math.sin(a) || 1e-6)); X = W / 2 + Math.cos(a) * k; Y = H / 2 + Math.sin(a) * k; }
+    x.save(); x.translate(X, Y); x.rotate(Math.PI / 4); const r = faint ? 5 : 8; x.strokeStyle = col; x.lineWidth = 2; x.strokeRect(-r, -r, r * 2, r * 2); if (!faint) { x.fillStyle = col; x.fillRect(-2.5, -2.5, 5, 5); } x.restore(); x.textAlign = 'center'; x.font = '600 13px Saira, "Malgun Gothic", sans-serif'; x.fillStyle = faint ? col : '#e6f3ff'; x.fillText(`${label}  ${Math.round(d)}m`, X, Y + (Y > H - 80 ? -18 : 26)); x.font = '600 12px Saira, sans-serif';
+  };
   return {
+    station(cam, from, goal, label, fuel) { put('credits', G.save.credits.toLocaleString()); put('cargo', G.save.ore.toLocaleString()); $('hurt').style.opacity = 0; x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, W, H); way(from, cam, goal, label); if (fuel < .99) { x.fillStyle = 'rgba(220,232,242,.2)'; x.fillRect(W / 2 - 50, H - 60, 100, 4); x.fillStyle = '#7cc6ff'; x.fillRect(W / 2 - 50, H - 60, 100 * Math.max(0, fuel), 4); } },
+    clearMarks() { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); },
     banner(a, b = '', ms = 2600) { $('banner').children[0].textContent = a; $('banner').children[1].textContent = b; $('banner').style.opacity = 1; clearTimeout(bT); bT = setTimeout(() => $('banner').style.opacity = 0, ms); },
     hint(h, ms = 0) { clearTimeout(hT); $('hint').innerHTML = h; $('hint').style.opacity = h ? 1 : 0; if (ms) hT = setTimeout(() => $('hint').style.opacity = 0, ms); },
     objective: s => put('objective', s),
@@ -19,10 +26,10 @@ export function createHUD(G) {
     shift(o) { for (const d of damageDirs) d.p.sub(o); },
     update(dt, cam) {
       const P = G.player, C = G.combat; hitT += dt;
-      bar('shield', P.shield, 100); bar('hull', P.hull, 100); bar('boost', P.boost, 100);
+      bar('shield', P.shield, P.shieldMax); bar('hull', P.hull, P.hullMax); bar('boost', P.boost, 100);
       put('speed', String(Math.round(P.vel.length()))); put('credits', G.save.credits.toLocaleString()); put('cargo', `${P.cargo}/${P.cargoMax}`); put('n-missile', String(P.missiles));
       wd.forEach((d, i) => d.classList.toggle('on', i === P.weapon)); cool(cdB, P.cdBlink, 4); cool(cdM, P.cdMirror, 12);
-      $('hurt').style.opacity = Math.max(P.hurtFlash, P.hull < 30 && P.alive ? .35 + Math.sin(performance.now() * .006) * .15 : 0);
+      $('hurt').style.opacity = Math.max(P.hurtFlash, P.hull < P.hullMax * .3 && P.alive ? .35 + Math.sin(performance.now() * .006) * .15 : 0);
       x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, W, H); if (!P.alive) return;
       x.lineWidth = 1.5; x.textAlign = 'center'; x.font = '600 12px Saira, sans-serif';
       const cx = W / 2, cy = H / 2, ring = Math.min(W, H) * .43;
@@ -36,6 +43,8 @@ export function createHUD(G) {
         x.fillStyle = '#ffd9d2'; if (tgt) x.fillText(`${e.T.name}  ${Math.round(d)}m`, s.x, s.y - r - 8);
         if (tgt && P.lead) { const l = project(P.lead, cam); if (!l.behind) { x.strokeStyle = '#ffb454'; x.lineWidth = 1.6; x.beginPath(); x.arc(l.x, l.y, 7, 0, 7); x.moveTo(l.x + 1.5, l.y); x.arc(l.x, l.y, 1.5, 0, 7); x.stroke(); } }
       }
+      way(P.pos, cam, G.missions.way, G.missions.label); if (G.missions.stage !== 'home') way(P.pos, cam, G.stationPos, 'ORION', true);
+      if (G.missions.scanning) { x.strokeStyle = '#7cc6ff'; x.lineWidth = 3; x.beginPath(); x.arc(cx, cy, 58, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * G.missions.scan); x.stroke(); x.fillStyle = '#cfe8ff'; x.font = '600 15px Saira, "Malgun Gothic", sans-serif'; x.fillText(`스캔 중 ${Math.floor(G.missions.scan * 100)}%`, cx, cy + 84); x.font = '600 12px Saira, sans-serif'; }
       if (G.showOre) { let best = null; for (const a of G.rocks.near) if (a.kind === G.rocks.ORE && (!best || a.dist < best.dist)) best = a; if (best) { const s = project(best.pos, cam); if (s.behind || s.x < 20 || s.x > W - 20 || s.y < 20 || s.y > H - 20) arrow(best.pos, '#ffb454', 11); else { const r = clamp(best.r * H / best.dist, 14, 90); x.strokeStyle = '#ffb454'; x.beginPath(); x.moveTo(s.x, s.y - r); x.lineTo(s.x + r, s.y); x.lineTo(s.x, s.y + r); x.lineTo(s.x - r, s.y); x.closePath(); x.stroke(); x.fillStyle = '#ffd9a0'; x.fillText(`ORE  ${Math.round(best.dist)}m`, s.x, s.y - r - 8); } } }
       for (let i = damageDirs.length - 1; i >= 0; i--) { const d = damageDirs[i]; d.t -= dt * 1.4; if (d.t <= 0) { damageDirs.splice(i, 1); continue; } f.copy(d.p).applyMatrix4(cam.matrixWorldInverse); const a = Math.atan2(-f.y, f.x); x.strokeStyle = `rgba(255,70,50,${d.t * .8})`; x.lineWidth = 5; x.beginPath(); x.arc(cx, cy, ring * .72, a - .22, a + .22); x.stroke(); }
       // Crosshair, heat arc, hit marker

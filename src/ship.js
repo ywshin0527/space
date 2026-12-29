@@ -5,7 +5,7 @@ import { V, bump } from './util.js';
 import { triplanar } from './textures.js';
 
 // Superellipse loft along Z. sections: [z, halfWidth, halfHeight, yOffset, exponent]
-function loft(sec, seg = 36, sub = 5) {
+export function loft(sec, seg = 36, sub = 5) {
   const c = k => new THREE.CatmullRomCurve3(sec.map((s, i) => V(s[k], i, 0)), false, 'catmullrom', .35);
   const z = c(0), w = c(1), h = c(2), y = c(3), e = c(4), rows = (sec.length - 1) * sub, pos = [], idx = [], t = V();
   const at = (cv, u) => cv.getPoint(u, t).x;
@@ -27,11 +27,11 @@ function wing(pts, thick, { x = 0, y = 0, z = 0, dihedral = 0, taper = .75, span
   for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) * (1 - taper * Math.min(1, Math.abs(p.getX(i)) / span)));
   g.rotateZ(dihedral); g.translate(x, y, z); g.deleteAttribute('uv'); g.computeVertexNormals(); return g;
 }
-const place = (g, x, y, z, rx = 0, ry = 0, rz = 0) => { g.rotateX(rx); g.rotateY(ry); g.rotateZ(rz); g.translate(x, y, z); return g; };
+export const place = (g, x, y, z, rx = 0, ry = 0, rz = 0) => { g.rotateX(rx); g.rotateY(ry); g.rotateZ(rz); g.translate(x, y, z); return g; };
 const mirror = g => { const m = g.clone(); m.scale(-1, 1, 1); const n = m.index ? m.toNonIndexed() : m, p = n.attributes.position, q = n.attributes.normal; for (const a of [p, q]) for (let i = 0; i < a.count; i += 3) { const t = [a.getX(i), a.getY(i), a.getZ(i)]; a.setXYZ(i, a.getX(i + 1), a.getY(i + 1), a.getZ(i + 1)); a.setXYZ(i + 1, ...t); } return n; };
-const both = g => [g, mirror(g)];
-const merge = list => mergeGeometries(list.map(g => { const n = g.index ? g.toNonIndexed() : g.clone(); for (const k of Object.keys(n.attributes)) if (k !== 'position' && k !== 'normal') n.deleteAttribute(k); return n; }));
-const tube = (r1, r2, l, s = 20) => { const g = new THREE.CylinderGeometry(r1, r2, l, s); g.rotateX(Math.PI / 2); return g; };
+export const both = g => [g, mirror(g)];
+export const merge = list => mergeGeometries(list.map(g => { const n = g.index ? g.toNonIndexed() : g.clone(); for (const k of Object.keys(n.attributes)) if (k !== 'position' && k !== 'normal') n.deleteAttribute(k); return n; }));
+export const tube = (r1, r2, l, s = 20) => { const g = new THREE.CylinderGeometry(r1, r2, l, s); g.rotateX(Math.PI / 2); return g; };
 
 export function hullMaterial(tex, o) {
   const m = new THREE.MeshStandardNodeMaterial();
@@ -140,7 +140,7 @@ export function createEnemyTypes(tex) {
   const th = uniform(1), pm = plumeMaterial([1.7, .28, .05], th);
   const pl = (list) => { const gs = list.map(([x, y, z, r, l]) => plumeGeo(r, l).translate(x, y, z)); return mergeGeometries(gs); };
   return {
-    raider: { name: 'RAIDER', geo: raider, mat: mk([.42, .035, .02], .22), plume: pl([[-.75, .1, 4.6, .38, 5], [.75, .1, 4.6, .38, 5]]), pm, r: 6, hull: 46, shield: 34, speed: 98, turn: 1.55, dmg: 7, burst: 5, rate: .13, muzzles: [V(-2.4, .3, -4.4), V(2.4, .3, -4.4)], bounty: 60 },
+    raider: { name: 'RAIDER', geo: raider, mat: mk([.42, .035, .02], .22), plume: pl([[-.75, .1, 4.6, .38, 5], [.75, .1, 4.6, .38, 5]]), pm, r: 6, hull: 60, shield: 48, speed: 98, turn: 1.55, dmg: 7, burst: 5, rate: .13, muzzles: [V(-2.4, .3, -4.4), V(2.4, .3, -4.4)], bounty: 60 },
     brute: { name: 'BRUTE', geo: brute, mat: mk([.45, .16, .015], .13), plume: pl([[-4.6, -.3, 9.6, .9, 9], [4.6, -.3, 9.6, .9, 9], [0, .2, 10.6, 1, 10]]), pm, r: 11.5, hull: 230, shield: 170, speed: 58, turn: .6, dmg: 13, burst: 8, rate: .2, muzzles: [V(-4.6, -1.5, -10), V(4.6, -1.5, -10)], bounty: 220 },
   };
 }

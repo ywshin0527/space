@@ -17,7 +17,7 @@ export function sweep(p, d, c, r) {
 
 export function createCombat(G) {
   const { scene, fx, audio, rocks } = G, types = createEnemyTypes(G.panel), enemies = [], bolts = [], missiles = [], pickups = [], pool = { raider: [], brute: [] };
-  const C = { enemies, bolts, missiles, pickups, wave: 0, state: 'calm', timer: 0, queue: [], kills: 0 };
+  const C = { enemies, bolts, missiles, pickups, wave: 0, state: 'calm', timer: 0, queue: [], kills: 0, types, onGroup: null };
 
   const pm = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0), new THREE.MeshStandardNodeMaterial({ metalness: .8, roughness: .2 }), 80);
   pm.material.emissiveNode = varyingProperty('vec3', 'vInstanceColor').mul(1.7);
@@ -39,12 +39,14 @@ export function createCombat(G) {
     C.wave++; C.state = 'fight'; const n = C.wave, r = Math.min(12, 2 + Math.floor(n * .9)), b = n < 3 ? 0 : Math.min(5, Math.floor(n / 3));
     C.queue = [...Array(r).fill('raider')]; for (let i = 0; i < b; i++) C.queue.splice(Math.floor(rand(C.queue.length)), 0, 'brute'); C.timer = 0; C.onWave?.(n);
   };
-  C.reset = () => { for (const e of enemies) { e.mesh.visible = false; pool[e.kind].push(e.mesh); } enemies.length = bolts.length = missiles.length = pickups.length = 0; C.queue = []; C.wave = 0; C.kills = 0; C.state = 'calm'; C.timer = 0; fx.clear(); C.hideAll(); };
+  C.group = (list, lv, cb) => { C.wave = lv; C.state = 'fight'; C.queue = [...list]; C.timer = 0; C.onGroup = cb; C.onAmbush?.(); };
+  C.reset = () => { for (const e of enemies) { e.mesh.visible = false; pool[e.kind].push(e.mesh); } enemies.length = bolts.length = missiles.length = pickups.length = 0; C.queue = []; C.wave = 0; C.onGroup = null; C.kills = 0; C.state = 'calm'; C.timer = 0; fx.clear(); C.hideAll(); };
 
   C.shoot = (o) => { const s = fx.bolts.add(o.pos, o.vel, 9, o.w, o.w, ...o.color, { len: o.len, keep: true }); if (s) bolts.push({ s, life: o.life ?? 1.25, dmg: o.dmg, foe: o.foe, W: o.W }); };
   C.launch = (pos, vel, target) => { missiles.push({ pos: pos.clone(), vel: vel.clone(), target, life: 5, tr: 0 }); audio.missile(); };
   const drop = (pos, vel, n, type) => { for (let i = 0; i < n && pickups.length < 80; i++) pickups.push({ pos: pos.clone().addScaledVector(randDir(t), 2), vel: vel.clone().multiplyScalar(.3).add(randDir().multiplyScalar(rand(5, 16))), type, life: 40, q: new THREE.Quaternion().random(), ax: randDir() }); };
 
+  C.drop = drop;
   C.damageRock = (a, dmg, at) => {
     a.hp -= dmg; if (a.hp > 0) return;
     fx.rockBurst(a.pos, a.vel, a.r); audio.rock(clamp(1 - a.dist / 600, .15, 1) * Math.min(1, a.r / 12)); G.shake(clamp(a.r / Math.max(a.dist, 20), 0, .5));
@@ -95,7 +97,7 @@ export function createCombat(G) {
 
   C.update = dt => {
     const P = G.player;
-    if (C.state === 'fight') { C.timer -= dt; if (C.queue.length && C.timer <= 0 && enemies.length < Math.min(7, 3 + C.wave * .5)) { if (spawn(C.queue[0])) C.queue.shift(); C.timer = rand(.5, 1.6); } if (!C.queue.length && !enemies.length) { C.state = 'calm'; C.timer = 16; C.onClear?.(C.wave); } }
+    if (C.state === 'fight') { C.timer -= dt; if (C.queue.length && C.timer <= 0 && enemies.length < Math.min(7, 3 + C.wave * .5)) { if (spawn(C.queue[0])) C.queue.shift(); C.timer = rand(.5, 1.6); } if (!C.queue.length && !enemies.length) { C.state = 'calm'; if (C.onGroup) { const f = C.onGroup; C.onGroup = null; C.timer = 0; f(); } else { C.timer = 16; C.onClear?.(C.wave); } } }
     else if (C.timer > 0 && P.alive) { C.timer -= dt; if (C.timer <= 0) C.startWave(); }
     for (const e of [...enemies]) if (e.hull > 0) think(e, dt);
 

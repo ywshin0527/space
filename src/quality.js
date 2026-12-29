@@ -1,7 +1,7 @@
 import { clamp } from './util.js';
 // Ordered from cheapest-looking cut to most visible, so detail disappears where it is noticed least.
 export const TIERS = [
-  { name: 'LOW', shadow: 0, bloom: .25, particles: .4, rocks: .45, lod: .45, scale: [.5, .8] },
+  { name: 'LOW', shadow: 0, bloom: .25, particles: .4, rocks: .45, lod: .45, scale: [.55, 1.1] },
   { name: 'MEDIUM', shadow: 1024, bloom: .33, particles: .7, rocks: .65, lod: .7, scale: [.6, 1] },
   { name: 'HIGH', shadow: 2048, bloom: .5, particles: 1, rocks: .85, lod: 1, scale: [.7, 1.25] },
   { name: 'ULTRA', shadow: 2048, bloom: .5, particles: 1, rocks: 1, lod: 1.6, scale: [.8, 2] },

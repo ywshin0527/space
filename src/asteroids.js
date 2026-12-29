@@ -58,7 +58,7 @@ export function createAsteroids(scene, count) {
 
   const mtx = new THREE.Matrix4(), dq = new THREE.Quaternion(), sc = V(), n = meshes.map(() => [0, 0, 0]);
   const api = {
-    list, near: [], active: count, material: rockMat, oreMaterial: oreMat, lodBias: 1,
+    list, near: [], home: null, clear: null, active: count, material: rockMat, oreMaterial: oreMat, lodBias: 1,
     // Sent back to the far edge of the field instead of being removed, so the belt never runs dry.
     recycle(a, c) { roll(a); a.pos.set(c.x + rand(-1, 1) * HALF.x, c.y + rand(-1, 1) * HALF.y, c.z + (Math.random() < .5 ? -1 : 1) * HALF.z * .995); },
     update(dt, c) {
@@ -73,7 +73,9 @@ export function createAsteroids(scene, count) {
           edge = Math.min(edge, 1 - Math.abs(d) / H);
         }
         dq.setFromAxisAngle(a.axis, a.spin * dt); a.q.premultiply(dq);
-        const dist = p.distanceTo(c), s = a.r * smooth(0, .12, edge);
+        const dist = p.distanceTo(c); let s = a.r * smooth(0, .12, edge);
+        for (const z of [api.home, api.clear]) if (z) { const d = p.distanceTo(z.p); if (d < z.r * 1.35 + a.r) s *= smooth(z.r, z.r * 1.35 + a.r, d); }
+        if (s < a.r * .6) { if (s < .05) continue; mtx.compose(p, a.q, sc.setScalar(s)); meshes[a.kind][1].setMatrixAt(n[a.kind][1]++, mtx); continue; }
         if (dist < 560) { a.dist = dist; api.near.push(a); }
         if (s < .05) continue;
         const px = a.r / Math.max(dist - a.r, 1) * api.lodBias, l = px > .13 ? 0 : px > .035 ? 1 : 2;
