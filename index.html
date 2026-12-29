@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>VOIDRUNNER X</title>
+<meta name="description" content="끝없는 우주를 탐험하는 3D 우주 액션 게임">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23050608'/><path d='M7 6l18 20M25 6L7 26' stroke='%234aa8ff' stroke-width='4'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.webgpu.js","three/webgpu":"./vendor/three.webgpu.js","three/tsl":"./vendor/three.tsl.js","three/addons/BloomNode.js":"./vendor/BloomNode.js","three/addons/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script>
+</head>
+<body class="menu">
+<canvas id="view"></canvas>
+<canvas id="marks"></canvas>
+<div id="hurt"></div>
+
+<div id="hud">
+  <div class="tl"><div class="sector">THE SHATTER BELT</div><div id="objective"></div></div>
+  <div class="tr"><div class="stat"><b id="credits">0</b><span>CREDITS</span></div><div class="stat"><b id="cargo">0/40</b><span>ORE</span></div></div>
+  <div class="bl">
+    <div class="bar shield"><span>SHIELD</span><i><u id="b-shield"></u></i><b id="n-shield"></b></div>
+    <div class="bar hull"><span>HULL</span><i><u id="b-hull"></u></i><b id="n-hull"></b></div>
+    <div class="bar boost"><span>BOOST</span><i><u id="b-boost"></u></i><b id="n-boost"></b></div>
+  </div>
+  <div class="bc"><b id="speed">0</b><span>M/S</span></div>
+  <div class="br">
+    <div id="weapons"></div>
+    <div class="abil"><div id="a-missile"><kbd>우클릭</kbd>HUNTER-M<b id="n-missile"></b></div><div id="a-blink"><kbd>SPACE</kbd>BLINK<u></u></div><div id="a-mirror"><kbd>F</kbd>MIRROR<u></u></div></div>
+  </div>
+  <div id="banner"><b></b><span></span></div>
+  <div id="hint"></div>
+  <div id="fps"></div>
+</div>
+
+<div id="touch">
+  <button data-touch="KeyF">MIRROR</button><button data-touch="Space">BLINK</button><button data-touch="Swap">무기</button>
+  <button data-touch="ShiftLeft">BOOST</button><button data-touch="Missile">MISSILE</button><button data-touch="fire" class="big">FIRE</button>
+</div>
+
+<div id="menu" class="screen">
+  <h1>VOIDRUNNER<em>X</em></h1>
+  <p class="sub">BEYOND THE LAST STAR</p>
+  <div id="loading"><i><u></u></i><span>엔진 준비 중</span></div>
+  <div id="ready" hidden>
+    <button id="start" class="go">출항</button>
+    <p id="record"></p>
+    <table>
+      <tr><td><kbd>마우스</kbd></td><td>방향 조종</td><td><kbd>좌클릭</kbd></td><td>발사</td></tr>
+      <tr><td><kbd>W</kbd> <kbd>S</kbd></td><td>전진 · 감속</td><td><kbd>우클릭</kbd></td><td>유도 미사일</td></tr>
+      <tr><td><kbd>A</kbd> <kbd>D</kbd></td><td>좌우 이동</td><td><kbd>1</kbd> <kbd>2</kbd></td><td>무기 교체</td></tr>
+      <tr><td><kbd>Q</kbd> <kbd>E</kbd></td><td>기체 회전</td><td><kbd>SPACE</kbd></td><td>순간 이동</td></tr>
+      <tr><td><kbd>SHIFT</kbd></td><td>부스터</td><td><kbd>F</kbd></td><td>반사 실드</td></tr>
+      <tr><td><kbd>V</kbd></td><td>시점 전환</td><td><kbd>ESC</kbd></td><td>일시정지</td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="pause" class="screen" hidden><h2>일시정지</h2><button class="go" id="resume">계속하기</button></div>
+<div id="dead" class="screen" hidden><h2>기체 파괴</h2><p id="summary"></p><button class="go" id="retry">다시 출항</button></div>
+
+<div id="settings"><label>화질 <select id="q"><option value="AUTO">자동</option><option value="LOW">낮음</option><option value="MEDIUM">중간</option><option value="HIGH">높음</option><option value="ULTRA">울트라</option></select></label><button id="mute">소리 켜짐</button><span id="engine"></span></div>
+<div id="error" hidden></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

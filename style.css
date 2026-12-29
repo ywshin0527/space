@@ -1,0 +1,75 @@
+@font-face{font-family:Michroma;src:url(fonts/michroma-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Saira;font-weight:400;src:url(fonts/saira-semi-condensed-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Saira;font-weight:600;src:url(fonts/saira-semi-condensed-latin-600-normal.woff2) format('woff2')}
+:root{--ink:#eef2f5;--dim:#9aa6b0;--line:rgba(220,232,242,.22);--blue:#5ab4ff;--amber:#ffb454;--red:#ff5a45;--m:clamp(14px,2.6vw,38px)}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#030406;color:var(--ink);font:400 15px/1.45 Saira,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#marks{pointer-events:none}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,40,20,.55))}
+#hud{position:fixed;inset:0;pointer-events:none;transition:opacity .5s;text-shadow:0 0 6px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}
+.menu #hud,.menu #marks{opacity:0}
+#hud>div{position:absolute}
+.tl{left:var(--m);top:var(--m);max-width:min(340px,46vw)}
+.sector{font:400 13px/1.4 Michroma,sans-serif}
+#objective{margin-top:6px;color:#d3dce3}
+.tr{right:var(--m);top:var(--m);display:flex;gap:26px;text-align:right}
+.stat b{display:block;font-weight:600;font-size:25px;line-height:1}
+.stat span,.bc span{font-size:12px;color:var(--dim)}
+.bl{left:var(--m);bottom:var(--m);display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:52px clamp(90px,15vw,210px) 34px;align-items:center;gap:9px;font-size:12px;color:var(--dim)}
+.bar i{height:5px;background:rgba(220,232,242,.14);display:block}
+.bar u{display:block;height:100%;background:var(--ink);transform-origin:left}
+.shield u{background:var(--blue)}.boost i{height:2px}
+.bar b{color:var(--ink);font-weight:600;font-size:15px}
+.bar.low u{background:var(--red)}.bar.low b{color:var(--red)}
+.bc{left:50%;bottom:var(--m);transform:translateX(-50%);text-align:center}
+.bc b{display:block;font:400 27px/1 Michroma,sans-serif}
+.br{right:var(--m);bottom:var(--m);text-align:right;display:grid;gap:11px;justify-items:end}
+#weapons{display:grid;gap:3px}
+#weapons div{color:var(--dim);font-size:14px;opacity:.65}
+#weapons div.on{color:var(--ink);opacity:1;font:400 17px/1.3 Michroma,sans-serif}
+#weapons small{display:block;font:400 12px/1.3 Saira,"Malgun Gothic",sans-serif;color:var(--dim)}
+.abil{display:flex;gap:16px;font-size:13px}
+.abil div{position:relative;padding-bottom:6px}
+.abil b{margin-left:6px;font-size:16px}
+.abil u{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--blue);transform-origin:left}
+.abil .off{color:var(--dim)}
+kbd{font:600 11px/1 Saira,"Malgun Gothic",sans-serif;border:1px solid var(--line);border-radius:3px;padding:2px 5px;margin-right:5px;display:inline-block;color:#d3dce3}
+#banner{left:0;right:0;top:21%;text-align:center;opacity:0;transition:opacity .35s}
+#banner b{display:block;font:400 clamp(20px,3.4vw,40px)/1.2 Michroma,"Malgun Gothic",sans-serif}
+#banner span{font-size:17px;color:#d3dce3}
+#hint{left:50%;top:35%;transform:translateX(-50%);font-size:18px;opacity:0;transition:opacity .4s;text-align:center;width:max-content;max-width:88vw}
+#fps{left:var(--m);top:50%;font-size:12px;color:var(--dim);display:none}
+.showfps #fps{display:block}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 clamp(22px,7vw,120px);background:linear-gradient(90deg,rgba(2,3,5,.80),rgba(2,3,5,.35) 50%,transparent 78%)}
+#menu{transition:opacity .6s}
+body:not(.menu) #menu{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+h1{font:400 clamp(27px,5.6vw,76px)/1.05 Michroma,sans-serif;white-space:nowrap}
+h1 em{font-style:normal;margin-left:.22em;color:#bfe2ff;text-shadow:0 0 10px #3a9dff,0 0 34px #1b74ff,0 0 80px #0c4dff}
+h2{font-size:clamp(28px,4vw,48px);font-weight:600}
+.sub{font:400 clamp(10px,1.2vw,15px)/1 Michroma,sans-serif;color:#c3ced7;margin:16px 0 34px}
+.go{font:600 20px/1 Saira,"Malgun Gothic",sans-serif;color:#04070b;background:var(--ink);border:0;padding:16px 46px;margin:20px 0 14px;cursor:pointer;border-radius:2px}
+.go:hover{background:#bfe2ff}.go:focus-visible,select:focus-visible,#mute:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+table{border-spacing:0 7px;margin-top:14px;font-size:14px;color:#c9d3db}
+td{padding-right:14px}td:nth-child(2){padding-right:34px}
+#record,#summary{color:#c9d3db}#summary{font-size:18px;white-space:pre-line;margin-top:12px}
+#loading{width:min(320px,70vw);color:var(--dim)}
+#loading i{display:block;height:2px;background:var(--line);margin-bottom:9px}
+#loading u{display:block;height:100%;background:var(--blue);transform-origin:left;transform:scaleX(0);transition:transform .3s}
+#settings{position:fixed;right:var(--m);bottom:var(--m);display:none;gap:18px;align-items:center;font-size:14px;color:#c9d3db}
+.menu #settings,.paused #settings{display:flex}
+.paused #hud,.paused #touch{display:none!important}
+select,#mute{font:inherit;color:var(--ink);background:rgba(8,12,16,.75);border:1px solid var(--line);border-radius:3px;padding:6px 10px;cursor:pointer}
+#engine{color:var(--dim)}
+#error{position:fixed;inset:0;padding:12vh 8vw;background:#030406;font-size:18px;white-space:pre-line}
+body.playing{cursor:none}
+#touch{display:none}
+.istouch.playing #touch{position:fixed;right:14px;bottom:14px;display:grid;grid-template-columns:repeat(3,68px);gap:9px;justify-items:end}
+#touch button{width:68px;height:52px;border:1px solid var(--line);border-radius:26px;background:rgba(10,16,22,.45);color:var(--ink);font:600 12px Saira,"Malgun Gothic",sans-serif}
+#touch button.on{background:rgba(90,180,255,.5)}#touch .big{height:68px;border-radius:34px;background:rgba(255,90,69,.4)}
+.istouch .br,.istouch table,.istouch .bc{display:none}
+@media (max-height:560px){.sub{margin:10px 0 12px}table{font-size:12px;border-spacing:0 3px;margin-top:4px}.go{padding:12px 34px;margin:6px 0}}
+@media (max-width:640px){.menu #settings{left:22px;right:auto}#engine{display:none}table{font-size:12px}td:nth-child(2){padding-right:12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
